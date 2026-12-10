@@ -97,3 +97,18 @@ thread_join(int tid)
   }
   return 0;
 }
+
+struct mutex { int locked; };
+
+void
+mutex_lock(struct mutex *m)
+{
+  while(__sync_lock_test_and_set(&m->locked, 1) != 0)
+    thread_yield();
+}
+
+void
+mutex_unlock(struct mutex *m)
+{
+  __sync_lock_release(&m->locked);
+}
