@@ -517,3 +517,16 @@ vmprint(pagetable_t pt)
   printk("root %p\n", pt);
   printwalk(pt, 2, 0);
 }
+
+// count page-table pages, including pt itself
+uint64
+ptcount(pagetable_t pt)
+{
+  uint64 n = 1;
+  for(int i = 0; i < 512; i++){
+    pte_t pte = pt[i];
+    if((pte & PTE_V) && (pte & (PTE_R|PTE_W|PTE_X)) == 0)
+      n += ptcount((pagetable_t)PTE2PA(pte));
+  }
+  return n;
+}

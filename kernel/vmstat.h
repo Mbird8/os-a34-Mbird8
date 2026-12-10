@@ -5,3 +5,4 @@ struct vmstat {
   uint64 ptpages;    // page-table pages, including the root
   uint64 freepages;  // free physical pages in the whole system
 };
+
