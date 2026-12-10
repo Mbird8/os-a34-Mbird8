@@ -489,3 +489,31 @@ ismapped(pagetable_t pagetable, uint64 va)
   }
   return 0;
 }
+
+static void
+printwalk(pagetable_t pt, int level, uint64 base)
+{
+  for(int i = 0; i < 512; i++){
+    pte_t pte = pt[i];
+    uint64 va = base | ((uint64)i << PXSHIFT(level));
+    if((pte & PTE_V) == 0 || va >= MAXVA - 2*PGSIZE)
+      continue;
+    for(int d = level; d < 3; d++)
+      printf("| ");
+    printf("%d va=%p pte=%p pa=%p", i, (void*)va, (void*)pte, (void*)PTE2PA(pte));
+    if(pte & (PTE_R|PTE_W|PTE_X)){
+      printf(" %s%s%s%s\n", pte & PTE_R ? "R" : "-", pte & PTE_W ? "W" : "-",
+             pte & PTE_X ? "X" : "-", pte & PTE_U ? "U" : "-");
+    } else {
+      printf("\n");
+      printwalk((pagetable_t)PTE2PA(pte), level - 1, va);
+    }
+  }
+}
+
+void
+vmprint(pagetable_t pt)
+{
+  printf("root %p\n", pt);
+  printwalk(pt, 2, 0);
+}
